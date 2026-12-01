@@ -1,0 +1,18 @@
+services:
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: rustfs-galeri
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsuser
+      RUSTFS_SECRET_KEY: rustfssecret123
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - galeri-data:/data
+    command: /data
+    restart: unless-stopped
+
+volumes:
+  galeri-data:

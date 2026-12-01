@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Galeri Foto RustFS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .wadah { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        h1 { margin-bottom: 4px; }
+        .sub { color: #666; margin-top: 0; }
+        .kotak { background: white; padding: 18px; border-radius: 8px; margin-bottom: 18px; border: 1px solid #ddd; }
+        .kotak input, .kotak textarea { width: 100%; padding: 8px; margin: 4px 0 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #0d6efd; color: white; border: none; padding: 9px 20px; border-radius: 5px; cursor: pointer; }
+        .cari { display: flex; gap: 8px; }
+        .cari input { margin: 0; }
+        .pesan { padding: 10px; border-radius: 5px; margin-bottom: 12px; }
+        .sukses { background: #d1e7dd; color: #0f5132; }
+        .gagal { background: #f8d7da; color: #842029; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 15px; }
+        .kartu { background: white; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+        .kartu img { width: 100%; height: 160px; object-fit: cover; }
+        .isi { padding: 10px; font-size: 13px; }
+        .isi b { font-size: 15px; }
+        .tag { color: #0d6efd; }
+        .kecil { color: #777; }
+    </style>
+</head>
+<body>
+<div class="wadah">
+    <h1>Galeri Foto RustFS</h1>
+    <p class="sub">Bucket: {{ bucket }}</p>
+
+    {% with pesan = get_flashed_messages(with_categories=true) %}
+        {% for jenis, isi in pesan %}
+            <div class="pesan {{ jenis }}">{{ isi }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="kotak">
+        <h3>Upload Foto</h3>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="gambar" accept="image/*">
+            <label>Judul</label>
+            <input type="text" name="judul" placeholder="Judul foto">
+            <label>Deskripsi</label>
+            <textarea name="deskripsi" rows="2" placeholder="Keterangan foto"></textarea>
+            <label>Tag</label>
+            <input type="text" name="tag" placeholder="contoh: pantai, liburan">
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <div class="kotak">
+        <h3>Cari Foto</h3>
+        <form action="/" method="get" class="cari">
+            <input type="text" name="cari" value="{{ kata }}" placeholder="Cari berdasarkan judul, deskripsi, tag, atau nama file">
+            <button type="submit">Cari</button>
+        </form>
+        {% if kata %}
+            <p>Hasil pencarian "<b>{{ kata }}</b>": {{ daftar|length }} foto. <a href="/">Tampilkan semua</a></p>
+        {% endif %}
+    </div>
+
+    <div class="grid">
+        {% for f in daftar %}
+            <div class="kartu">
+                <img src="{{ f.url }}" alt="{{ f.judul }}">
+                <div class="isi">
+                    <b>{{ f.judul }}</b><br>
+                    {{ f.deskripsi }}<br>
+                    <span class="tag">Tag: {{ f.tag or "-" }}</span><br>
+                    <span class="kecil">File asli: {{ f.nama_asli }}</span><br>
+                    <span class="kecil">Key: {{ f.key }}</span><br>
+                    <span class="kecil">{{ f.ukuran }} KB | {{ f.waktu }}</span>
+                </div>
+            </div>
+        {% else %}
+            <p>Belum ada foto.</p>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
